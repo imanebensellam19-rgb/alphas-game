@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALPHAS - Code Secret</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap');
+:root {
+  --bg:#0a0a0f; --panel:#12121a; --card:#1a1a2e;
+  --accent:#00ff88; --accent2:#ff6b35; --accent3:#7c3aed;
+  --accent4:#ffd700; --text:#e0e0e0; --danger:#ff2d55; --border:#2a2a4a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.particle{position:absolute;width:2px;height:2px;border-radius:50%;animation:floatUp linear infinite;opacity:0.4;}
+@keyframes floatUp{0%{transform:translateY(100vh);opacity:0;}10%{opacity:0.4;}90%{opacity:0.4;}100%{transform:translateY(-100px);opacity:0;}}
+header{position:relative;z-index:10;text-align:center;padding:25px 20px 15px;border-bottom:2px solid var(--border);background:linear-gradient(180deg,#0d0d1a,transparent);}
+.logo{font-family:'Press Start 2P',monospace;font-size:clamp(18px,4vw,32px);background:linear-gradient(90deg,#00ff88,#7c3aed,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glitch 4s infinite;}
+@keyframes glitch{0%,94%,100%{transform:none;filter:none;}95%{transform:translateX(-2px);filter:hue-rotate(90deg);}97%{transform:translateX(2px);filter:hue-rotate(-90deg);}99%{transform:translateY(-1px);filter:brightness(2);}}
+.subtitle{font-size:13px;color:#555;margin-top:6px;letter-spacing:3px;text-transform:uppercase;}
+.lives-bar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;}
+.lives-bar span{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--accent);margin-right:4px;}
+.heart{font-size:20px;transition:all 0.3s;filter:drop-shadow(0 0 5px #ff2d55);}
+.heart.dead{filter:grayscale(1) brightness(0.3);transform:scale(0.8);}
+.score-bar{display:flex;justify-content:center;gap:25px;margin-top:8px;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--accent4);}
+.score-bar span{color:#fff;}
+nav{position:relative;z-index:10;display:flex;gap:8px;padding:12px 15px;overflow-x:auto;background:var(--panel);border-bottom:2px solid var(--border);scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+.nav-btn{font-family:'Press Start 2P',monospace;font-size:8px;padding:10px 14px;border:2px solid var(--border);background:var(--card);color:#777;cursor:pointer;border-radius:4px;white-space:nowrap;transition:all 0.2s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+.nav-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,255,136,0.08);box-shadow:0 0 15px rgba(0,255,136,0.25);}
+main{position:relative;z-index:10;padding:20px;max-width:1100px;margin:0 auto;}
+.module{display:none;}.module.active{display:block;}
+.module-title{font-family:'Press Start 2P',monospace;font-size:clamp(11px,2vw,16px);margin-bottom:22px;text-align:center;color:var(--accent);text-shadow:0 0 15px rgba(0,255,136,0.4);}
+.btn{font-family:'Press Start 2P',monospace;font-size:10px;padding:12px 22px;border:none;border-radius:5px;cursor:pointer;transition:all 0.2s;}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.2);}
+.btn-primary{background:linear-gradient(135deg,var(--accent3),#5b21b6);color:#fff;box-shadow:0 0 20px rgba(124,58,237,0.4);}
+.btn-secondary{background:var(--card);border:2px solid var(--border);color:var(--text);}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#c0392b);color:#fff;}
+.btn-gold{background:linear-gradient(135deg,var(--accent4),#f39c12);color:#000;}
+.feedback-ok{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--accent);text-align:center;padding:12px;animation:popIn 0.3s;}
+.feedback-ko{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--danger);text-align:center;padding:12px;animation:popIn 0.3s;}
+@keyframes popIn{from{transform:scale(0.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.game-over-screen{position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
+.game-over-screen.show{display:flex;}
+.game-over-screen h1{font-family:'Press Start 2P',monospace;font-size:clamp(22px,5vw,44px);color:var(--danger);text-shadow:0 0 30px var(--danger);animation:blink 0.8s step-end infinite;}
+.game-over-screen p{font-family:'Press Start 2P',monospace;font-size:12px;color:#888;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:1;}
+#confettiContainer{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;}
+.confetti-piece{position:fixed;top:-20px;animation:confettiFall linear forwards;}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* ---- DÉCOUVERTE ---- */
+.alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;}
+.alpha-card{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.25s;}
+.alpha-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,255,136,0.2);}
+.alpha-card img{width:65px;height:65px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(0,255,136,0.3));}
+.alpha-card .ltr{font-family:'Press Start 2P',monospace;font-size:15px;color:var(--accent);margin-top:7px;display:block;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:35px;text-align:center;max-width:320px;width:90%;box-shadow:0 0 50px rgba(0,255,136,0.25);animation:modalIn 0.3s;}
+@keyframes modalIn{from{transform:scale(0.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-box img{width:140px;height:140px;object-fit:contain;margin-bottom:15px;}
+.modal-box h2{font-family:'Press Start 2P',monospace;font-size:32px;color:var(--accent);margin-bottom:8px;}
+.modal-box p{font-size:15px;color:#888;margin-bottom:18px;}
+
+/* ---- QUIZ ---- */
+.quiz-wrap{max-width:650px;margin:0 auto;text-align:center;}
+.quiz-q{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:35px;margin-bottom:25px;}
+.quiz-q img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(0,255,136,0.35));animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+.quiz-q p{font-family:'Press Start 2P',monospace;font-size:11px;color:#777;margin-bottom:18px;}
+.quiz-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.quiz-opt{font-family:'Press Start 2P',monospace;font-size:20px;padding:18px;background:var(--card);border:2px solid var(--border);color:var(--text);border-radius:8px;cursor:pointer;transition:all 0.2s;}
+.quiz-opt:hover:not(:disabled){border-color:var(--accent4);transform:scale(1.04);box-shadow:0 0 15px rgba(255,215,0,0.25);}
+.quiz-opt.correct{border-color:var(--accent);background:rgba(0,255,136,0.12);color:var(--accent);box-shadow:0 0 25px rgba(0,255,136,0.35);}
+.quiz-opt.wrong{border-color:var(--danger);background:rgba(255,45,85,0.12);color:var(--danger);animation:shake 0.4s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+/* ---- BLASTER ---- */
+.blaster-wrap{max-width:750px;margin:0 auto;text-align:center;}
+.blaster-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:'Press Start 2P',monospace;font-size:10px;}
+.target-box{background:var(--card);border:3px solid var(--accent2);border-radius:12px;padding:22px;margin-bottom:15px;display:flex;align-items:center;justify-content:center;gap:25px;box-shadow:0 0 25px rgba(255,107,53,0.25);position:relative;}
+.target-box::before{content:'▶ TROUVE CET ALPHA';position:absolute;top:8px;left:12px;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--accent2);opacity:0.7;}
+.target-box img{width:110px;height:110px;object-fit:contain;animation:targetBounce 0.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px rgba(255,107,53,0.5));}
+@keyframes targetBounce{from{transform:scale(1) rotate(-2deg);}to{transform:scale(1.08) rotate(2deg);}}
+.target-box .tinfo{font-family:'Press Start 2P',monospace;font-size:12px;color:#bbb;line-height:2;}
+.falling-zone{background:#080810;border:2px solid var(--border);border-radius:12px;height:260px;position:relative;overflow:hidden;margin-bottom:15px;}
+.falling-zone::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);box-shadow:0 0 8px var(--accent2);}
+.falling-zone::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,136,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,0.025) 1px,transparent 1px);background-size:40px 40px;}
+.fall-letter{position:absolute;font-family:'Press Start 2P',monospace;font-size:20px;cursor:pointer;padding:10px 14px;border-radius:6px;border:2px solid;z-index:5;animation:fallDown linear forwards;text-shadow:0 0 8px currentColor;}
+@keyframes fallDown{from{top:-60px;}to{top:280px;}}
+.fall-letter:hover{transform:scale(1.2);}
+.blast-keyboard{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:580px;margin:0 auto;}
+.kbtn{font-family:'Press Start 2P',monospace;font-size:13px;width:50px;height:50px;background:var(--card);border:2px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;transition:all 0.15s;}
+.kbtn:hover{border-color:var(--accent2);color:var(--accent2);transform:translateY(-3px);box-shadow:0 5px 12px rgba(255,107,53,0.25);}
+.kbtn.khit{border-color:var(--accent);background:rgba(0,255,136,0.15);color:var(--accent);animation:keyPop 0.3s;}
+.kbtn.kmiss{border-color:var(--danger);background:rgba(255,45,85,0.15);color:var(--danger);animation:shake 0.3s;}
+@keyframes keyPop{0%{transform:scale(1);}50%{transform:scale(1.35);}100%{transform:scale(1);}}
+.blaster-start-panel{padding:40px;text-align:center;}
+.blaster-start-panel p{font-family:'Press Start 2P',monospace;font-size:11px;color:#777;line-height:2.2;margin-bottom:25px;}
+
+/* ---- MEMORY ---- */
+.memory-wrap{max-width:780px;margin:0 auto;}
+.mem-hud{display:flex;gap:12px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;}
+.mem-info{font-family:'Press Start 2P',monospace;font-size:9px;background:var(--card);border:2px solid var(--border);padding:9px 18px;border-radius:5px;color:var(--accent4);}
+.memory-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;}
+@media(max-width:580px){.memory-grid{grid-template-columns:repeat(4,1fr);}}
+.mem-card{aspect-ratio:1;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform 0.5s;border-radius:8px;}
+.mem-card.flipped{transform:rotateY(180deg);}
+.mem-card.matched{transform:rotateY(180deg);}
+.mem-card.matched .mem-front{border-color:var(--accent);box-shadow:0 0 12px rgba(0,255,136,0.4);}
+.mem-back,.mem-front{position:absolute;inset:0;backface-visibility:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);}
+.mem-back{background:linear-gradient(135deg,#1a1a2e,#16213e);font-family:'Press Start 2P',monospace;font-size:18px;color:var(--accent3);}
+.mem-front{background:var(--panel);transform:rotateY(180deg);flex-direction:column;gap:4px;}
+.mem-front img{width:52%;height:52%;object-fit:contain;}
+.mem-front span{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--accent);}
+
+/* ---- MOTS ---- */
+.mots-wrap{max-width:680px;margin:0 auto;text-align:center;}
+.word-box{background:var(--card);border:2px solid var(--accent3);border-radius:12px;padding:28px;margin-bottom:22px;box-shadow:0 0 25px rgba(124,58,237,0.15);}
+.word-box p{font-family:'Press Start 2P',monospace;font-size:10px;color:#777;margin-bottom:18px;}
+.alphas-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:15px;}
+.alpha-cell{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.alpha-cell img{width:65px;height:65px;object-fit:contain;filter:drop-shadow(0 0 7px rgba(124,58,237,0.45));}
+.alpha-cell span{font-family:'Press Start 2P',monospace;font-size:9px;color:#555;}
+.input-row{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;}
+.lbox{width:48px;height:58px;background:#080810;border:2px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:18px;color:var(--accent);transition:border-color 0.2s;}
+.lbox.active{border-color:var(--accent3);box-shadow:0 0 8px rgba(124,58,237,0.35);}
+.lbox.correct-l{border-color:var(--accent);color:var(--accent);}
+.lbox.wrong-l{border-color:var(--danger);color:var(--danger);animation:shake 0.4s;}
+.wkb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;margin:0 auto 18px;}
+.wkey{font-family:'Press Start 2P',monospace;font-size:12px;width:44px;height:44px;background:var(--card);border:2px solid var(--border);color:var(--text);border-radius:5px;cursor:pointer;transition:all 0.15s;}
+.wkey:hover{border-color:var(--accent3);color:var(--accent3);transform:translateY(-2px);}
+.wkey:disabled{opacity:0.25;cursor:not-allowed;transform:none;}
+
+/* ---- SON ---- */
+.son-wrap{max-width:580px;margin:0 auto;text-align:center;}
+.son-display{background:var(--card);border:2px solid var(--accent4);border-radius:12px;padding:45px;margin-bottom:25px;box-shadow:0 0 25px rgba(255,215,0,0.12);}
+.son-btn{width:115px;height:115px;border-radius:50%;background:linear-gradient(135deg,var(--accent4),#e67e00);border:none;cursor:pointer;font-size:44px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;box-shadow:0 0 35px rgba(255,215,0,0.35);}
+.son-btn:hover{transform:scale(1.1);box-shadow:0 0 55px rgba(255,215,0,0.6);}
+.son-btn.playing{animation:sonPulse 0.5s ease-in-out infinite alternate;}
+@keyframes sonPulse{from{box-shadow:0 0 35px rgba(255,215,0,0.35);}to{box-shadow:0 0 70px rgba(255,215,0,0.75),0 0 100px rgba(255,215,0,0.25);}}
+.son-hint{font-family:'Press Start 2P',monospace;font-size:10px;color:#777;}
+.son-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px;}
+.son-opt{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:12px;}
+.son-opt:hover:not(:disabled){border-color:var(--accent4);box-shadow:0 0 15px rgba(255,215,0,0.18);transform:scale(1.02);}
+.son-opt img{width:55px;height:55px;object-fit:contain;}
+.son-opt .sltr{font-family:'Press Start 2P',monospace;font-size:20px;color:var(--text);}
+.son-opt.correct{border-color:var(--accent);background:rgba(0,255,136,0.1);}
+.son-opt.wrong{border-color:var(--danger);background:rgba(255,45,85,0.1);animation:shake 0.4s;}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+<div id="confettiContainer"></div>
+
+<div class="game-over-screen" id="gameOverScreen">
+  <h1>☠ GAME OVER ☠</h1>
+  <p>Tu as perdu toutes tes vies !</p>
+  <p id="goScore" style="color:var(--accent4);margin-top:10px;"></p>
+  <button class="btn btn-primary" onclick="resetGame()" style="margin-top:10px;">↺ RECOMMENCER</button>
+</div>
+
+<header>
+  <div class="logo">⚡ ALPHAS ⚡</div>
+  <div class="subtitle">Le code secret des lettres</div>
+  <div class="lives-bar"><span>VIES:</span><div id="heartsDisplay"></div></div>
+  <div class="score-bar">SCORE: <span id="scoreDisplay">0</span> &nbsp;&nbsp; COMBO: <span id="comboDisplay">x1</span> &nbsp;&nbsp; RECORD: <span id="bestDisplay">0</span></div>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="showModule('decouverte',this)">🔍 DÉCOUVERTE</button>
+  <button class="nav-btn" onclick="showModule('quiz',this)">❓ QUIZ</button>
+  <button class="nav-btn" onclick="showModule('blaster',this)">🎮 BLASTER</button>
+  <button class="nav-btn" onclick="showModule('memory',this)">🃏 MEMORY</button>
+  <button class="nav-btn" onclick="showModule('mots',this)">🔤 MOTS</button>
+  <button class="nav-btn" onclick="showModule('son',this)">🔊 SON</button>
+</nav>
+
+<main>
+  <!-- DÉCOUVERTE -->
+  <div class="module active" id="mod-decouverte">
+    <h2 class="module-title">🔍 GALERIE DES ALPHAS</h2>
+    <div class="alpha-grid" id="alphaGrid"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="module" id="mod-quiz">
+    <h2 class="module-title">❓ QUIZ ALPHAS</h2>
+    <div class="quiz-wrap">
+      <div class="quiz-q">
+        <p>Quelle lettre représente cet Alpha ?</p>
+        <img id="quizImg" src="" alt="">
+      </div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div id="quizFB" style="margin-top:15px;min-height:40px;"></div>
+    </div>
+  </div>
+
+  <!-- BLASTER -->
+  <div class="module" id="mod-blaster">
+    <h2 class="module-title">🎮 ALPHA BLASTER</h2>
+    <div class="blaster-wrap">
+      <div class="blaster-start-panel" id="blStartPanel">
+        <p>Des lettres tombent du ciel !<br>Regarde l'Alpha cible<br>et clique sur la bonne lettre !</p>
+        <button class="btn btn-primary" onclick="startBlaster()">▶ LANCER</button>
+      </div>
+      <div id="blGame" style="display:none;">
+        <div class="blaster-hud">
+          <span style="color:var(--accent2);">🎯 CIBLE</span>
+          <span style="color:var(--accent4);">⭐ <span id="blScore">0</span></span>
+          <span style="color:var(--danger);">⏱ <span id="blTimer">30</span>s</span>
+        </div>
+        <div class="target-box">
+          <img id="blTargetImg" src="" alt="">
+          <div class="tinfo">Cet Alpha =<br><span style="color:var(--accent2);">quelle lettre ?</span></div>
+        </div>
+        <div class="falling-zone" id="fallingZone"></div>
+        <div class="blast-keyboard" id="blKb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEMORY -->
+  <div class="module" id="mod-memory">
+    <h2 class="module-title">🃏 MEMORY ALPHAS</h2>
+    <div class="memory-wrap">
+      <div class="mem-hud">
+        <div class="mem-info">Paires: <span id="pairsFound">0</span>/6</div>
+        <div class="mem-info">Coups: <span id="memMoves">0</span></div>
+        <button class="btn btn-secondary" onclick="initMemory()">↺ RESET</button>
+      </div>
+      <div class="memory-grid" id="memGrid"></div>
+      <div id="memFB" style="margin-top:15px;text-align:center;min-height:40px;"></div>
+    </div>
+  </div>
+
+  <!-- MOTS -->
+  <div class="module" id="mod-mots">
+    <h2 class="module-title">🔤 MOTS EN ALPHAS</h2>
+    <div class="mots-wrap">
+      <div class="word-box">
+        <p>DÉCODE CE MOT :</p>
+        <div class="alphas-row" id="alphasRow"></div>
+      </div>
+      <div class="input-row" id="inputRow"></div>
+      <div class="wkb" id="wordKb"></div>
+      <div id="motsFB" style="min-height:40px;"></div>
+      <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="initMots()">↺ NOUVEAU MOT</button>
+        <button class="btn btn-danger" onclick="clearWord()">⌫ EFFACER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SON -->
+  <div class="module" id="mod-son">
+    <h2 class="module-title">🔊 SON → LETTRE</h2>
+    <div class="son-wrap">
+      <div class="son-display">
+        <button class="son-btn" id="sonBtn" onclick="playCurrentSound()">🔊</button>
+        <div class="son-hint">Écoute et trouve la bonne lettre + son Alpha !</div>
+      </div>
+      <div class="son-opts" id="sonOpts"></div>
+      <div id="sonFB" style="min-height:40px;"></div>
+    </div>
+  </div>
+</main>
+
+<div class="modal-overlay" id="alphaModal">
+  <div class="modal-box">
+    <img id="modalImg" src="" alt="">
+    <h2 id="modalLetter"></h2>
+    <p id="modalDesc"></p>
+    <button class="btn btn-secondary" onclick="closeModal()" style="margin-top:5px;">FERMER</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DONNÉES
+// ============================================================
+const ALPHAS = {
+  a:'https://i.ibb.co/rRByDrBd/a.png',
+  b:'https://i.ibb.co/9HF27hmD/Capture-d-cran-2026-02-28-141250.png',
+  c:'https://i.ibb.co/RFS7Qfx/Capture-d-cran-2026-02-28-141341.png',
+  d:'https://i.ibb.co/QjmrDHPs/Capture-d-cran-2026-02-28-141403.png',
+  e:'https://i.ibb.co/tp4RK0vh/Capture-d-cran-2026-02-28-141442.png',
+  f:'https://i.ibb.co/0RxhBRQV/Capture-d-cran-2026-02-28-141501.png',
+  g:'https://i.ibb.co/ccMjhJcs/Capture-d-cran-2026-02-28-141537.png',
+  h:'https://i.ibb.co/k69PDVLC/Capture-d-cran-2026-02-28-141602.png',
+  i:'https://i.ibb.co/1G9XLrvK/Capture-d-cran-2026-02-28-141622.png',
+  j:'https://i.ibb.co/q3x1GjC8/Capture-d-cran-2026-02-28-141641.png',
+  k:'https://i.ibb.co/PGkQq9Bd/Capture-d-cran-2026-02-28-141657.png',
+  l:'https://i.ibb.co/HpH7VQRS/Capture-d-cran-2026-02-28-141721.png',
+  m:'https://i.ibb.co/yHVBm4F/Capture-d-cran-2026-02-28-141743.png',
+  n:'https://i.ibb.co/xSJvLyFW/Capture-d-cran-2026-02-28-141804.png',
+  o:'https://i.ibb.co/HTD1q8Xt/Capture-d-cran-2026-02-28-141821.png',
+  p:'https://i.ibb.co/xq957CNp/Capture-d-cran-2026-02-28-141837.png',
+  q:'https://i.ibb.co/ccK2RNBd/Capture-d-cran-2026-02-28-141852.png',
+  r:'https://i.ibb.co/Bhz3Hkv/Capture-d-cran-2026-02-28-141910.png',
+  s:'https://i.ibb.co/LD20nVVb/Capture-d-cran-2026-02-28-141929.png',
+  t:'https://i.ibb.co/Q7GB1tcF/Capture-d-cran-2026-02-28-141949.png',
+  u:'https://i.ibb.co/Cp1y69FR/Capture-d-cran-2026-02-28-142006.png',
+  v:'https://i.ibb.co/CXh72NW/Capture-d-cran-2026-02-28-142021.png',
+  w:'https://i.ibb.co/Qv82Gwg5/Capture-d-cran-2026-02-28-142038.png',
+  x:'https://i.ibb.co/zWGR7hPY/Capture-d-cran-2026-02-28-142059.png',
+  y:'https://i.ibb.co/0jMQrx3b/Capture-d-cran-2026-02-28-142116.png',
+  z:'https://i.ibb.co/99g8jMYy/Capture-d-cran-2026-02-28-142130.png'
+};
+const LETTERS = Object.keys(ALPHAS);
+const WORDS = ['chat','chien','livre','maison','soleil','nuage','pomme','lion','ecole','arbre','ocean','lune','balle','ciel','main','rose','ours','velo','nuit','feu','mer','pain','roi','or','riz','an','bus','cap','dos','ego'];
+
+// ============================================================
+// SYSTÈME DE JEU
+// ============================================================
+let lives=5, score=0, combo=1, bestScore=0;
+
+function updateHUD(){
+  const hd=document.getElementById('heartsDisplay');
+  hd.innerHTML='';
+  for(let i=0;i<5;i++){
+    const h=document.createElement('span');
+    h.className='heart'+(i>=lives?' dead':'');
+    h.textContent='❤️';
+    hd.appendChild(h);
+  }
+  document.getElementById('scoreDisplay').textContent=score;
+  document.getElementById('comboDisplay').textContent='x'+combo;
+  document.getElementById('bestDisplay').textContent=bestScore;
+}
+
+function addScore(pts){
+  score+=pts*combo;
+  combo=Math.min(combo+1,5);
+  if(score>bestScore)bestScore=score;
+  updateHUD();
+}
+
+function loseLife(){
+  lives--;
+  combo=1;
+  updateHUD();
+  playSound('lose');
+  if(lives<=0){
+    stopBlaster();
+    setTimeout(()=>{
+      document.getElementById('goScore').textContent='Score final: '+score;
+      document.getElementById('gameOverScreen').classList.add('show');
+    },600);
+  }
+}
+
+function resetGame(){
+  lives=5; score=0; combo=1;
+  document.getElementById('gameOverScreen').classList.remove('show');
+  updateHUD();
+  initQuiz(); initMemory(); initMots(); initSon();
+}
+
+// ============================================================
+// SONS
+// ============================================================
+let audioCtx;
+function getCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+
+function playSound(type){
+  try{
+    const ctx=getCtx();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    if(type==='win'){
+      o.type='sine';
+      o.frequency.setValueAtTime(523,ctx.currentTime);
+      o.frequency.setValueAtTime(659,ctx.currentTime+0.1);
+      o.frequency.setValueAtTime(784,ctx.currentTime+0.2);
+      o.frequency.setValueAtTime(1047,ctx.currentTime+0.3);
+      g.gain.setValueAtTime(0.3,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.6);
+      o.start(ctx.currentTime);o.stop(ctx.currentTime+0.6);
+    }else if(type==='lose'){
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(300,ctx.currentTime);
+      o.frequency.setValueAtTime(150,ctx.currentTime+0.3);
+      g.gain.setValueAtTime(0.3,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+      o.start(ctx.currentTime);o.stop(ctx.currentTime+0.5);
+    }else if(type==='click'){
+      o.type='square';
+      o.frequency.setValueAtTime(600,ctx.currentTime);
+      g.gain.setValueAtTime(0.08,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.08);
+      o.start(ctx.currentTime);o.stop(ctx.currentTime+0.08);
+    }else if(type==='blip'){
+      o.type='sine';
+      o.frequency.setValueAtTime(900,ctx.currentTime);
+      g.gain.setValueAtTime(0.2,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.15);
+      o.start(ctx.currentTime);o.stop(ctx.currentTime+0.15);
+    }
+  }catch(e){}
+}
+
+function speakLetter(letter){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(letter);
+    u.lang='fr-FR';u.rate=0.6;u.pitch=1.1;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// ============================================================
+// CONFETTIS
+// ============================================================
+function launchConfetti(){
+  const colors=['#00ff88','#ff6b35','#7c3aed','#ffd700','#ff2d55','#00bfff'];
+  const c=document.getElementById('confettiContainer');
+  for(let i=0;i<70;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      el.style.cssText=`left:${Math.random()*100}vw;background:${colors[Math.floor(Math.random()*colors.length)]};width:${Math.random()*8+3}px;height:${Math.random()*8+3}px;animation-duration:${Math.random()*2+1.5}s;border-radius:${Math.random()>.5?'50%':'2px'};`;
+      c.appendChild(el);
+      setTimeout(()=>el.remove(),3500);
+    },i*25);
+  }
+}
+
+// ============================================================
+// PARTICULES
+// ============================================================
+function createParticles(){
+  const c=document.getElementById('particles');
+  const cols=['#00ff88','#7c3aed','#ff6b35','#ffd700'];
+  for(let i=0;i<25;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;animation-duration:${Math.random()*10+8}s;animation-delay:${Math.random()*10}s;width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;background:${cols[Math.floor(Math.random()*cols.length)]};`;
+    c.appendChild(p);
+  }
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showModule(id,btn){
+  document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('mod-'+id).classList.add('active');
+  btn.classList.add('active');
+  playSound('click');
+  if(id==='quiz')initQuiz();
+  if(id==='memory')initMemory();
+  if(id==='mots')initMots();
+  if(id==='son')initSon();
+  if(id!=='blaster')stopBlaster();
+}
+
+// ============================================================
+// DÉCOUVERTE
+// ============================================================
+function buildGallery(){
+  const g=document.getElementById('alphaGrid');
+  g.innerHTML='';
+  LETTERS.forEach(l=>{
+    const c=document.createElement('div');
+    c.className='alpha-card';
+    c.innerHTML=`<img src="${ALPHAS[l]}" alt="${l}" loading="lazy"><span class="ltr">${l}</span>`;
+    c.onclick=()=>openModal(l);
+    g.appendChild(c);
+  });
+}
+function openModal(l){
+  document.getElementById('modalImg').src=ALPHAS[l];
+  document.getElementById('modalLetter').textContent=l;
+  document.getElementById('modalDesc').textContent='Alpha de la lettre '+l.toUpperCase()+' — clique pour entendre !';
+  document.getElementById('alphaModal').classList.add('open');
+  speakLetter(l);
+}
+function closeModal(){document.getElementById('alphaModal').classList.remove('open');}
+
+// ============================================================
+// QUIZ
+// ============================================================
+let quizLetter='', quizDone=false;
+
+function initQuiz(){
+  quizDone=false;
+  document.getElementById('quizFB').innerHTML='';
+  const sh=[...LETTERS].sort(()=>Math.random()-0.5);
+  quizLetter=sh[0];
+  const opts=[sh[0],sh[1],sh[2],sh[3]].sort(()=>Math.random()-0.5);
+  document.getElementById('quizImg').src=ALPHAS[quizLetter];
+  const c=document.getElementById('quizOpts');
+  c.innerHTML='';
+  opts.forEach(l=>{
+    const b=document.createElement('button');
+    b.className='quiz-opt';
+    b.textContent=l;
+    b.onclick=()=>checkQuiz(b,l);
+    c.appendChild(b);
+  });
+}
+
+function checkQuiz(btn,chosen){
+  if(quizDone)return;
+  quizDone=true;
+  const fb=document.getElementById('quizFB');
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  if(chosen===quizLetter){
+    btn.classList.add('correct');
+    addScore(100);
+    playSound('win');
+    launchConfetti();
+    fb.innerHTML='<div class="feedback-ok">✅ EXACT ! +'+Math.floor(100*combo)+' pts 🔥</div>';
+    setTimeout(initQuiz,1600);
+  }else{
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(b=>{if(b.textContent===quizLetter)b.classList.add('correct');});
+    loseLife();
+    fb.innerHTML='<div class="feedback-ko">❌ RATÉ ! C\'était "'+quizLetter+'"</div>';
+    setTimeout(()=>{if(lives>0)initQuiz();},2000);
+  }
+}
+
+// ============================================================
+// ALPHA BLASTER
+// ============================================================
+let blTarget='', blRunning=false, blTimerVal=30;
+let blTimerInt=null, blFallInt=null, blScoreVal=0;
+let blFallingItems=[];
+
+function startBlaster(){
+  document.getElementById('blStartPanel').style.display='none';
+  document.getElementById('blGame').style.display='block';
+  blScoreVal=0; blTimerVal=30; blRunning=true;
+  blFallingItems=[];
+  document.getElementById('blScore').textContent=0;
+  document.getElementById('blTimer').textContent=30;
+  buildBlKb();
+  newBlTarget();
+  blTimerInt=setInterval(()=>{
+    blTimerVal--;
+    document.getElementById('blTimer').textContent=blTimerVal;
+    if(blTimerVal<=0)endBlaster();
+  },1000);
+  blFallInt=setInterval(spawnFallingLetter,1400);
+}
+
+function stopBlaster(){
+  blRunning=false;
+  clearInterval(blTimerInt);
+  clearInterval(blFallInt);
+  blTimerInt=null;blFallInt=null;
+  document.getElementById('fallingZone').innerHTML='';
+}
+
+function endBlaster(){
+  stopBlaster();
+  document.getElementById('blGame').style.display='none';
+  document.getElementById('blStartPanel').style.display='block';
+  document.getElementById('blStartPanel').innerHTML=`
+    <p>TEMPS ÉCOULÉ !<br>Score: <span style="color:var(--accent4)">${blScoreVal}</span></p>
+    <button class="btn btn-primary" onclick="startBlaster()">↺ REJOUER</button>
+    <button class="btn btn-secondary" onclick="resetBlasterPanel()" style="margin-left:10px;">MENU</button>
+  `;
+}
+
+function resetBlasterPanel(){
+  document.getElementById('blStartPanel').innerHTML=`
+    <p>Des lettres tombent du ciel !<br>Regarde l'Alpha cible<br>et clique sur la bonne lettre !</p>
+    <button class="btn btn-primary" onclick="startBlaster()">▶ LANCER</button>
+  `;
+}
+
+function newBlTarget(){
+  blTarget=LETTERS[Math.floor(Math.random()*LETTERS.length)];
+  document.getElementById('blTargetImg').src=ALPHAS[blTarget];
+}
+
+function buildBlKb(){
+  const kb=document.getElementById('blKb');
+  kb.innerHTML='';
+  LETTERS.forEach(l=>{
+    const b=document.createElement('button');
+    b.className='kbtn';
+    b.textContent=l;
+    b.id='kbtn-'+l;
+    b.onclick=()=>blasterGuess(l,b);
+    kb.appendChild(b);
+  });
+}
+
+function spawnFallingLetter(){
+  if(!blRunning)return;
+  const zone=document.getElementById('fallingZone');
+  const zoneW=zone.offsetWidth;
+  // Mix: some correct, some wrong
+  const pool=[blTarget,blTarget,...LETTERS.filter(l=>l!==blTarget).sort(()=>Math.random()-0.5).slice(0,3)];
+  const letter=pool[Math.floor(Math.random()*pool.length)];
+  const el=document.createElement('div');
+  el.className='fall-letter';
+  el.textContent=letter;
+  el.dataset.letter=letter;
+  const colors=['#00ff88','#ff6b35','#7c3aed','#ffd700','#00bfff','#ff2d55'];
+  const col=colors[Math.floor(Math.random()*colors.length)];
+  el.style.color=col;
+  el.style.borderColor=col;
+  el.style.background='rgba(0,0,0,0.5)';
+  const leftPct=5+Math.random()*80;
+  el.style.left=leftPct+'%';
+  const dur=2.5+Math.random()*2;
+  el.style.animationDuration=dur+'s';
+  el.onclick=()=>blasterClickFall(el,letter);
+  zone.appendChild(el);
+  setTimeout(()=>{ if(el.parentNode)el.remove(); },dur*1000+100);
+}
+
+function blasterClickFall(el,letter){
+  if(!blRunning)return;
+  if(letter===blTarget){
+    el.style.background='rgba(0,255,136,0.3)';
+    el.style.borderColor='#00ff88';
+    el.style.pointerEvents='none';
+    addScore(50);
+    blScoreVal+=50;
+    document.getElementById('blScore').textContent=blScoreVal;
+    playSound('blip');
+    // Explosion effect
+    showBlastEffect(el,'✅',el.style.left);
+    setTimeout(()=>el.remove(),300);
+    setTimeout(newBlTarget,400);
+  }else{
+    el.style.background='rgba(255,45,85,0.3)';
+    el.style.borderColor='#ff2d55';
+    el.style.pointerEvents='none';
+    showBlastEffect(el,'❌',el.style.left);
+    loseLife();
+    setTimeout(()=>el.remove(),300);
+  }
+}
+
+function blasterGuess(letter,btn){
+  if(!blRunning)return;
+  const cl=btn.classList;
+  if(letter===blTarget){
+    cl.add('khit');
+    addScore(50); blScoreVal+=50;
+    document.getElementById('blScore').textContent=blScoreVal;
+    playSound('blip');
+    setTimeout(()=>{cl.remove('khit');newBlTarget();},400);
+  }else{
+    cl.add('kmiss');
+    loseLife();
+    setTimeout(()=>cl.remove('kmiss'),400);
+  }
+}
+
+function showBlastEffect(refEl,emoji,leftPos){
+  const zone=document.getElementById('fallingZone');
+  const fx=document.createElement('div');
+  fx.textContent=emoji;
+  fx.style.cssText=`position:absolute;font-size:28px;left:${leftPos};top:30%;animation:popIn 0.4s forwards;z-index:10;pointer-events:none;`;
+  zone.appendChild(fx);
+  setTimeout(()=>fx.remove(),500);
+}
+
+// ============================================================
+// MEMORY
+// ============================================================
+let memFlipped=[], memMatched=0, memMoves=0, memLocked=false;
+
+function initMemory(){
+  memFlipped=[]; memMatched=0; memMoves=0; memLocked=false;
+  document.getElementById('pairsFound').textContent=0;
+  document.getElementById('memMoves').textContent=0;
+  document.getElementById('memFB').innerHTML='';
+  const picked=[...LETTERS].sort(()=>Math.random()-0.5).slice(0,6);
+  const cards=[];
+  picked.forEach(l=>{
+    cards.push({letter:l,type:'alpha',id:l+'_alpha'});
+    cards.push({letter:l,type:'letter',id:l+'_letter'});
+  });
+  cards.sort(()=>Math.random()-0.5);
+  const grid=document.getElementById('memGrid');
+  grid.innerHTML='';
+  cards.forEach((card,i)=>{
+    const el=document.createElement('div');
+    el.className='mem-card';
+    el.dataset.letter=card.letter;
+    el.dataset.type=card.type;
+    el.dataset.idx=i;
+    if(card.type==='alpha'){
+      el.innerHTML=`<div class="mem-back">?</div><div class="mem-front"><img src="${ALPHAS[card.letter]}" alt="${card.letter}"></div>`;
+    }else{
+      el.innerHTML=`<div class="mem-back">?</div><div class="mem-front"><span>${card.letter}</span></div>`;
+    }
+    el.onclick=()=>flipMemCard(el);
+    grid.appendChild(el);
+  });
+}
+
+function flipMemCard(el){
+  if(memLocked||el.classList.contains('flipped')||el.classList.contains('matched'))return;
+  el.classList.add('flipped');
+  memFlipped.push(el);
+  playSound('click');
+  if(memFlipped.length===2){
+    memMoves++;
+    document.getElementById('memMoves').textContent=memMoves;
+    memLocked=true;
+    const [a,b]=memFlipped;
+    if(a.dataset.letter===b.dataset.letter&&a.dataset.type!==b.dataset.type){
+      a.classList.add('matched');b.classList.add('matched');
+      memMatched++;
+      document.getElementById('pairsFound').textContent=memMatched;
+      addScore(80);
+      playSound('win');
+      memFlipped=[];memLocked=false;
+      if(memMatched===6){
+        launchConfetti();
+        document.getElementById('memFB').innerHTML='<div class="feedback-ok">🎉 FÉLICITATIONS ! +500 pts bonus !</div>';
+        addScore(500);
+      }
+    }else{
+      setTimeout(()=>{
+        a.classList.remove('flipped');b.classList.remove('flipped');
+        memFlipped=[];memLocked=false;
+        loseLife();
+      },1000);
+    }
+  }
+}
+
+// ============================================================
+// MOTS EN ALPHAS
+// ============================================================
+let currentWord='', wordInput=[], wordPos=0;
+
+function initMots(){
+  document.getElementById('motsFB').innerHTML='';
+  const validWords=WORDS.filter(w=>w.split('').every(l=>ALPHAS[l]));
+  currentWord=validWords[Math.floor(Math.random()*validWords.length)];
+  wordInput=Array(currentWord.length).fill('');
+  wordPos=0;
+  // Afficher alphas
+  const ar=document.getElementById('alphasRow');
+  ar.innerHTML='';
+  currentWord.split('').forEach(l=>{
+    const cell=document.createElement('div');
+    cell.className='alpha-cell';
+    cell.innerHTML=`<img src="${ALPHAS[l]}" alt="?"><span>?</span>`;
+    ar.appendChild(cell);
+  });
+  // Afficher cases input
+  renderInputRow();
+  // Clavier
+  buildWordKb();
+}
+
+function renderInputRow(){
+  const ir=document.getElementById('inputRow');
+  ir.innerHTML='';
+  currentWord.split('').forEach((_,i)=>{
+    const b=document.createElement('div');
+    b.className='lbox'+(i===wordPos?' active':'');
+    b.textContent=wordInput[i]||'';
+    b.id='lbox-'+i;
+    ir.appendChild(b);
+  });
+}
+
+function buildWordKb(){
+  const kb=document.getElementById('wordKb');
+  kb.innerHTML='';
+  LETTERS.forEach(l=>{
+    const b=document.createElement('button');
+    b.className='wkey';
+    b.textContent=l;
+    b.id='wkey-'+l;
+    b.onclick=()=>typeWordLetter(l);
+    kb.appendChild(b);
+  });
+}
+
+function typeWordLetter(l){
+  if(wordPos>=currentWord.length)return;
+  const correct=currentWord[wordPos];
+  const box=document.getElementById('lbox-'+wordPos);
+  box.textContent=l;
+  box.classList.remove('active');
+  if(l===correct){
+    box.classList.add('correct-l');
+    wordInput[wordPos]=l;
+    wordPos++;
+    playSound('blip');
+    addScore(30);
+    if(wordPos===currentWord.length){
+      document.getElementById('motsFB').innerHTML='<div class="feedback-ok">🎉 MOT TROUVÉ ! +200 pts bonus !</div>';
+      addScore(200);
+      launchConfetti();
+      playSound('win');
+      // Révéler lettres dans alphas row
+      document.querySelectorAll('.alpha-cell span').forEach((s,i)=>s.textContent=currentWord[i]);
+      setTimeout(initMots,2500);
+    }else{
+      const nextBox=document.getElementById('lbox-'+wordPos);
+      if(nextBox)nextBox.classList.add('active');
+    }
+  }else{
+    box.classList.add('wrong-l');
+    loseLife();
+    document.getElementById('motsFB').innerHTML='<div class="feedback-ko">❌ Lettre incorrecte !</div>';
+    setTimeout(()=>{
+      box.textContent='';
+      box.classList.remove('wrong-l');
+      box.classList.add('active');
+      document.getElementById('motsFB').innerHTML='';
+    },700);
+  }
+}
+
+function clearWord(){
+  wordPos=0;
+  wordInput=Array(currentWord.length).fill('');
+  document.getElementById('motsFB').innerHTML='';
+  renderInputRow();
+}
+
+// ============================================================
+// SON → LETTRE
+// ============================================================
+let sonLetter='', sonDone=false;
+
+function initSon(){
+  sonDone=false;
+  document.getElementById('sonFB').innerHTML='';
+  document.getElementById('sonBtn').classList.remove('playing');
+  const sh=[...LETTERS].sort(()=>Math.random()-0.5);
+  sonLetter=sh[0];
+  const opts=[sh[0],sh[1],sh[2],sh[3]].sort(()=>Math.random()-0.5);
+  const c=document.getElementById('sonOpts');
+  c.innerHTML='';
+  opts.forEach(l=>{
+    const b=document.createElement('button');
+    b.className='son-opt';
+    b.innerHTML=`<img src="${ALPHAS[l]}" alt="${l}"><span class="sltr">${l}</span>`;
+    b.onclick=()=>checkSon(b,l);
+    c.appendChild(b);
+  });
+  setTimeout(playCurrentSound,500);
+}
+
+function playCurrentSound(){
+  const btn=document.getElementById('sonBtn');
+  btn.classList.add('playing');
+  speakLetter(sonLetter);
+  setTimeout(()=>btn.classList.remove('playing'),1500);
+}
+
+function checkSon(btn,chosen){
+  if(sonDone)return;
+  sonDone=true;
+  document.querySelectorAll('.son-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('sonFB');
+  if(chosen===sonLetter){
+    btn.classList.add('correct');
+    addScore(100);
+    playSound('win');
+    launchConfetti();
+    fb.innerHTML='<div class="feedback-ok">✅ EXACT ! +'+Math.floor(100*combo)+' pts 🎉</div>';
+    setTimeout(initSon,1600);
+  }else{
+    btn.classList.add('wrong');
+    document.querySelectorAll('.son-opt').forEach(b=>{
+      const s=b.querySelector('.sltr');
+      if(s&&s.textContent===sonLetter)b.classList.add('correct');
+    });
+    loseLife();
+    fb.innerHTML='<div class="feedback-ko">❌ RATÉ ! C\'était "'+sonLetter+'"</div>';
+    setTimeout(()=>{if(lives>0)initSon();},2200);
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  createParticles();
+  buildGallery();
+  initQuiz();
+  initMemory();
+  initMots();
+  initSon();
+  updateHUD();
+});
+</script>
+</body>
+</html>
